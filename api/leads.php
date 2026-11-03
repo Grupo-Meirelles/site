@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../inc/leads.php';
 require __DIR__ . '/../inc/db.php';
+require __DIR__ . '/../inc/captcha.php';
 
 date_default_timezone_set('America/Sao_Paulo');
 header('Content-Type: application/json; charset=utf-8');
@@ -45,6 +46,10 @@ if (!empty($entrada['empresa'])) {
 
 if (!dentroDoLimite($_SERVER['REMOTE_ADDR'] ?? '')) {
     responder(429, ['ok' => false, 'erro' => 'Muitas tentativas. Tente de novo em alguns minutos.']);
+}
+
+if (!captchaValido((string) ($entrada['captcha'] ?? ''), $_SERVER['REMOTE_ADDR'] ?? '')) {
+    responder(403, ['ok' => false, 'erro' => 'Não conseguimos confirmar que você não é um robô. Recarregue a página e tente de novo.']);
 }
 
 [$lead, $erros] = validarLead($entrada);

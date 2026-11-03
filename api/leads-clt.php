@@ -1,7 +1,7 @@
 <?php
 /**
  * POST api/leads-clt.php — recebe o lead do formulário da página consignado-clt/.
- * Corpo JSON: { nome, cpf, telefone, aceite, origem, empresa }
+ * Corpo JSON: { nome, cpf, telefone, aceite, origem, empresa, captcha }
  *
  * 1. salva os dados no banco, tabela leads_clt (DB_* no .env; pulado se DB_NOME vazio)
  * 2. envia nome, cpf e telefone à API (CLT_API_URL / CLT_API_TOKEN no .env;
@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../inc/leads-clt.php';
 require __DIR__ . '/../inc/db.php';
+require __DIR__ . '/../inc/captcha.php';
 
 date_default_timezone_set('America/Sao_Paulo');
 header('Content-Type: application/json; charset=utf-8');
@@ -45,6 +46,10 @@ if (!empty($entrada['empresa'])) {
 
 if (!dentroDoLimite($_SERVER['REMOTE_ADDR'] ?? '')) {
     responder(429, ['ok' => false, 'erro' => 'Muitas tentativas. Tente de novo em alguns minutos.']);
+}
+
+if (!captchaValido((string) ($entrada['captcha'] ?? ''), $_SERVER['REMOTE_ADDR'] ?? '')) {
+    responder(403, ['ok' => false, 'erro' => 'Não conseguimos confirmar que você não é um robô. Recarregue a página e tente de novo.']);
 }
 
 [$lead, $erros] = validarLeadClt($entrada);

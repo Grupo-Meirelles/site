@@ -1,3 +1,4 @@
+<?php require __DIR__ . '/../inc/captcha.php'; ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -65,6 +66,8 @@
 <label for="empresa">Empresa</label>
 <input type="text" id="empresa" name="empresa" tabindex="-1" autocomplete="off">
 </div>
+
+<?= captchaWidget() ?>
 
 <button type="submit" class="btn-enviar">Quero minha simulação</button>
 <p class="estado-envio" id="estado-envio" role="alert" hidden></p>

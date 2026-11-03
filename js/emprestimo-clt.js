@@ -9,6 +9,8 @@
   var estadoEnvio = document.getElementById('estado-envio');
   var sucesso = document.getElementById('sucesso');
   var barra = document.getElementById('barra-fixa');
+  // Captcha (Turnstile): só existe quando as chaves estão no .env.
+  var captcha = form.querySelector('.cf-turnstile');
   var campos = {
     nome: document.getElementById('nome'),
     cpf: document.getElementById('cpf'),
@@ -91,6 +93,13 @@
     });
     if (primeiroErro) { primeiroErro.focus(); return; }
 
+    var tokenCaptcha = captcha ? (form.querySelector('[name="cf-turnstile-response"]') || {}).value : '';
+    if (captcha && !tokenCaptcha) {
+      estadoEnvio.textContent = 'Aguarde um instante: estamos confirmando que você não é um robô.';
+      estadoEnvio.hidden = false;
+      return;
+    }
+
     // api/leads-clt.php salva no banco e repassa nome, CPF e telefone à API.
     var payload = {
       nome: campos.nome.value.trim(),
@@ -98,7 +107,8 @@
       telefone: digitos(campos.whats.value),
       aceite: campos.aceite.checked,
       origem: location.pathname + location.search,
-      empresa: document.getElementById('empresa').value // honeypot
+      empresa: document.getElementById('empresa').value, // honeypot
+      captcha: tokenCaptcha
     };
 
     botaoEnviar.disabled = true;
@@ -133,12 +143,14 @@
           if (campoServidor[chave]) mostrarErro(campoServidor[chave], true);
         });
         if (erro.status === 422) return; // os erros já aparecem embaixo de cada campo
-        estadoEnvio.textContent = erro.status === 429
+        estadoEnvio.textContent = erro.status === 403 || erro.status === 429
           ? erro.resposta.erro
           : 'Não conseguimos enviar agora. Chame no WhatsApp (61) 98256-4974.';
         estadoEnvio.hidden = false;
       })
       .finally(function () {
+        // O token vale para um envio só: pede um novo para a próxima tentativa.
+        if (captcha && window.turnstile) window.turnstile.reset(captcha);
         botaoEnviar.disabled = false;
         botaoEnviar.textContent = 'Quero minha simulação';
       });

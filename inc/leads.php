@@ -273,10 +273,11 @@ function enviarLeadCrm(array $lead): bool
 
 /**
  * POST JSON em $url, com Content-Type/Accept JSON mais os $cabecalhosExtras
- * (ex.: autenticação). Lança RuntimeException se não houver resposta ou se ela
- * não for 2xx; $nome identifica o destino na mensagem de erro.
+ * (ex.: autenticação). Devolve o corpo da resposta. Lança RuntimeException se
+ * não houver resposta ou se ela não for 2xx; $nome identifica o destino na
+ * mensagem de erro.
  */
-function postJson(string $url, array $dados, array $cabecalhosExtras, float $timeout, string $nome): void
+function postJson(string $url, array $dados, array $cabecalhosExtras, float $timeout, string $nome): string
 {
     $cabecalhos = array_merge(['Content-Type: application/json', 'Accept: application/json'], $cabecalhosExtras);
 
@@ -299,4 +300,5 @@ function postJson(string $url, array $dados, array $cabecalhosExtras, float $tim
     if ($status < 200 || $status >= 300) {
         throw new RuntimeException("{$nome} respondeu HTTP {$status}: " . mb_substr((string) $resposta, 0, 300));
     }
+    return (string) $resposta;
 }

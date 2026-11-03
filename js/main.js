@@ -4,7 +4,7 @@
 
    Endpoints esperados (ver README.md para o contrato completo):
      GET  API.metricas -> { anos_empresa, clientes_atendidos, valor_liberado }
-     POST API.leads     -> { nome, telefone, valor, prazo, origem, empresa }
+     POST API.leads     -> { nome, telefone, valor, prazo, origem, empresa, captcha }
 
    Avaliações do Google: renderizadas no servidor por inc/avaliacoes.php a
    partir de data/avaliacoes/*.json — ver README.md.
@@ -204,6 +204,8 @@ window.addEventListener('scroll', () => {
   var campoTel = document.getElementById('telefone');
   var estado = document.getElementById('estadoForm');
   var botao = document.getElementById('btn_simulacao');
+  // Captcha (Turnstile): só existe quando as chaves estão no .env.
+  var captcha = form && form.querySelector('.cf-turnstile');
 
   function mascaraTelefone(valor) {
     var d = valor.replace(/\D/g, '').slice(0, 11);
@@ -247,6 +249,11 @@ window.addEventListener('scroll', () => {
         mostrarEstado('Confira os campos destacados.', 'erro');
         return;
       }
+      var tokenCaptcha = captcha ? (form.querySelector('[name="cf-turnstile-response"]') || {}).value : '';
+      if (captcha && !tokenCaptcha) {
+        mostrarEstado('Aguarde um instante: estamos confirmando que você não é um robô.', 'erro');
+        return;
+      }
 
       var payload = {
         nome: campoNome.value.trim(),
@@ -254,7 +261,8 @@ window.addEventListener('scroll', () => {
         valor: Number(campoValor.value),
         prazo: PRAZO,
         origem: location.pathname + location.search,
-        empresa: document.getElementById('empresa').value // honeypot
+        empresa: document.getElementById('empresa').value, // honeypot
+        captcha: tokenCaptcha
       };
 
       botao.disabled = true;
@@ -286,13 +294,15 @@ window.addEventListener('scroll', () => {
         })
         .catch(function (erro) {
           console.error('[lead]', erro.message);
-          if (erro.status === 422 || erro.status === 429) {
+          if (erro.status === 403 || erro.status === 422 || erro.status === 429) {
             mostrarEstado(erro.resposta.erro, 'erro');
             return;
           }
           mostrarEstado('Não conseguimos enviar agora. Chame no WhatsApp (61) 98256-4974.', 'erro');
         })
         .finally(function () {
+          // O token vale para um envio só: pede um novo para a próxima tentativa.
+          if (captcha && window.turnstile) window.turnstile.reset(captcha);
           botao.disabled = false;
           botao.textContent = 'Quero minha simulação';
         });

@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/inc/avaliacoes.php';
 require __DIR__ . '/inc/duvidas.php';
+require __DIR__ . '/inc/captcha.php';
 date_default_timezone_set('America/Sao_Paulo');
 
 // Padrões usados se _resumo.json faltar algum campo.
@@ -63,6 +64,8 @@ require __DIR__ . '/inc/topo.php';
           <label for="empresa">Empresa</label>
           <input type="text" id="empresa" name="empresa" tabindex="-1" autocomplete="off">
         </div>
+
+        <?= captchaWidget() ?>
 
         <button class="btn btn--escuro btn--bloco" type="submit" id="btn_simulacao">Quero minha simulação</button>
         <p class="simulador__miudas">Simular é gratuito e não consultamos seu SPC.</p>
