@@ -151,6 +151,7 @@ $verificacaoGoogle = $idTag('GOOGLE_SITE_VERIFICATION', '/^[A-Za-z0-9_-]{10,100}
       <a href="<?= $secao('produtos') ?>">Consignado</a>
       <a href="<?= $secao('depoimentos') ?>">Quem já contratou</a>
       <a href="<?= $secao('sobre') ?>">Sobre nós</a>
+      <a href="<?= $raiz ?>indique-ganhe/">Indique e ganhe</a>
       <a class="topo__tel" href="https://wa.me/5561982564974" target="_blank">(61) 98256-4974</a>
     </nav>
 

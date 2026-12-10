@@ -157,6 +157,11 @@ a:hover { color: var(--acento-600); text-decoration: underline; }
 .topo__menu[aria-expanded="true"] span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
 .topo__menu[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .topo__menu[aria-expanded="true"] span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+/* Itens do menu e botão em uma linha só; entre 900 e 1099px o espaço entre os itens diminui para caber */
+.topo__nav a, .topo__cta { white-space: nowrap; }
+@media (min-width: 900px) and (max-width: 1099px) {
+  .topo__nav { gap: 18px; }
+}
 @media (min-width: 900px) {
   .topo__nav { display: flex; }
   .topo__cta { display: inline-flex; }
