@@ -2,7 +2,7 @@
 /**
  * POST api/indicacao.php — formulário do Indique e Ganhe (indique-ganhe/).
  *
- * Valida os dados e repassa ao CRM (RECOMMENDATIONS_API_URL, com a chave
+ * Confere o captcha (Turnstile, se ligado no .env), valida os dados e repassa ao CRM (RECOMMENDATIONS_API_URL, com a chave
  * SITE_LEADS_API_KEY em X-API-KEY). O CRM cria o negócio do indicado na etapa
  * Lead, origem INDICAÇÃO, e guarda quem indicou para a bonificação.
  * Responde 200 quando o CRM recebeu; 502/503 quando não (a página mostra o erro).
@@ -11,6 +11,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../inc/leads.php';
+require __DIR__ . '/../inc/captcha.php';
 
 date_default_timezone_set('America/Sao_Paulo');
 header('Content-Type: application/json; charset=utf-8');
@@ -35,6 +36,10 @@ if (!is_array($entrada)) {
 
 if (!dentroDoLimite('indicacao-' . ($_SERVER['REMOTE_ADDR'] ?? ''), 20)) {
     responder(429, ['ok' => false, 'erro' => 'Muitas tentativas. Tente de novo em alguns minutos.']);
+}
+
+if (!captchaValido((string) ($entrada['captcha'] ?? ''), $_SERVER['REMOTE_ADDR'] ?? '')) {
+    responder(403, ['ok' => false, 'erro' => 'Não conseguimos confirmar que você não é um robô. Recarregue a página e tente de novo.']);
 }
 
 $texto = fn (string $campo, int $max = 120) => mb_substr(trim(preg_replace('/\s+/u', ' ', preg_replace('/[\p{C}<>]/u', '', (string) ($entrada[$campo] ?? '')))), 0, $max);

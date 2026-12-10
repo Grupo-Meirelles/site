@@ -1,3 +1,4 @@
+<?php require __DIR__ . '/../inc/captcha.php'; ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -422,6 +423,8 @@
           <span>Declaro que li e aceito o <a href="#regulamento">regulamento</a> e que o indicado autorizou o compartilhamento do seu contato com o Grupo Meirelles, conforme a <a href="https://grupomeirelles.com.br/politica-de-privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
         </label>
 
+        <?= captchaWidget() ?>
+
         <button type="submit" class="btn btn--primario">Enviar indicação</button>
         <p class="erro-msg" id="erro-msg">Confira os campos destacados e tente novamente.</p>
       </div>
@@ -525,6 +528,8 @@
   const WEBHOOK_URL = "../api/indicacao.php";
 
   const form = document.getElementById("form-indicacao");
+  // Captcha (Turnstile): só existe quando as chaves estão no .env.
+  const captcha = form.querySelector(".cf-turnstile");
   const so = v => v.replace(/\D/g, "");
 
   const mascaras = {
@@ -575,6 +580,12 @@
   form.addEventListener("submit", async e => {
     e.preventDefault();
     if (!validar()) return;
+    const tokenCaptcha = captcha ? (form.querySelector('[name="cf-turnstile-response"]') || {}).value : "";
+    if (captcha && !tokenCaptcha) {
+      document.getElementById("erro-msg").textContent = "Aguarde um instante: estamos confirmando que você não é um robô.";
+      document.getElementById("erro-msg").style.display = "block";
+      return;
+    }
     const dados = {
       indicador_nome: form.ind_nome.value.trim(),
       indicador_cpf: form.ind_cpf.value,
@@ -583,7 +594,8 @@
       indicado_perfil: form.querySelector("input[name=tipo]:checked").value,
       indicado_nome: form.indicado_nome.value.trim(),
       indicado_whatsapp: form.indicado_tel.value,
-      data: new Date().toLocaleString("pt-BR")
+      data: new Date().toLocaleString("pt-BR"),
+      captcha: tokenCaptcha
     };
 
     if (WEBHOOK_URL) {
@@ -591,12 +603,20 @@
       if (botao) botao.disabled = true;
       try {
         const resposta = await fetch(WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) });
-        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        if (!resposta.ok) {
+          const corpo = await resposta.json().catch(() => ({}));
+          const erro = new Error(`HTTP ${resposta.status}`);
+          // 403 (captcha) e 429 (muitas tentativas) têm mensagem própria
+          if ([403, 429].includes(resposta.status) && corpo.erro) erro.mensagem = corpo.erro;
+          throw erro;
+        }
       } catch (err) {
-        document.getElementById("erro-msg").textContent = "Não foi possível enviar agora. Tente novamente em instantes ou fale com a gente pelo WhatsApp.";
+        document.getElementById("erro-msg").textContent = err.mensagem || "Não foi possível enviar agora. Tente novamente em instantes ou fale com a gente pelo WhatsApp.";
         document.getElementById("erro-msg").style.display = "block";
         return;
       } finally {
+        // O token vale para um envio só: pede um novo para a próxima tentativa.
+        if (captcha && window.turnstile) window.turnstile.reset(captcha);
         if (botao) botao.disabled = false;
       }
     } else {
