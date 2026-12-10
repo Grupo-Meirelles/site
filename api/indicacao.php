@@ -2,7 +2,7 @@
 /**
  * POST api/indicacao.php — formulário do Indique e Ganhe (indique-ganhe/).
  *
- * Confere o captcha (Turnstile, se ligado no .env), valida os dados e repassa ao CRM (RECOMMENDATIONS_API_URL, com a chave
+ * Confere o captcha (Turnstile, se ligado no .env), valida os dados e repassa ao CRM (urlIndicacoes(), com a chave
  * SITE_LEADS_API_KEY em X-API-KEY). O CRM cria o negócio do indicado na etapa
  * Lead, origem INDICAÇÃO, e guarda quem indicou para a bonificação.
  * Responde 200 quando o CRM recebeu; 502/503 quando não (a página mostra o erro).
@@ -16,6 +16,22 @@ require __DIR__ . '/../inc/captcha.php';
 date_default_timezone_set('America/Sao_Paulo');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
+
+/**
+ * Endereço do webhook de indicações: RECOMMENDATIONS_API_URL ou, se vazia, o
+ * mesmo da API dos leads (SITE_LEADS_API_URL) trocando /webhooks/site-leads
+ * por /webhooks/recommendations. Null quando não dá para montar.
+ */
+function urlIndicacoes(): ?string
+{
+    $propria = trim((string) env('RECOMMENDATIONS_API_URL', ''));
+    if ($propria !== '') return $propria;
+
+    $leads = trim((string) env('SITE_LEADS_API_URL', ''));
+    if (!preg_match('#/webhooks/site-leads/?$#', $leads)) return null;
+
+    return preg_replace('#/webhooks/site-leads/?$#', '/webhooks/recommendations', $leads);
+}
 
 function responder(int $status, array $corpo): never
 {
@@ -65,10 +81,10 @@ if ($erros) {
     responder(422, ['ok' => false, 'erro' => 'Confira os campos.', 'campos' => $erros]);
 }
 
-$url = env('RECOMMENDATIONS_API_URL');
+$url = urlIndicacoes();
 $chave = env('SITE_LEADS_API_KEY');
 if (!$url || !$chave) {
-    error_log('[indicacao] RECOMMENDATIONS_API_URL ou SITE_LEADS_API_KEY não configurada');
+    error_log('[indicacao] endereço do CRM (RECOMMENDATIONS_API_URL ou SITE_LEADS_API_URL) ou SITE_LEADS_API_KEY não configurado');
     responder(503, ['ok' => false, 'erro' => 'Não foi possível registrar a indicação agora.']);
 }
 
