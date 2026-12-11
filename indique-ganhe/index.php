@@ -118,13 +118,12 @@
   .mini-stats b { display: block; font-family: var(--poppins); font-weight: 600; font-size: 20px; color: var(--destaque-claro); }
   .mini-stats span { font-size: 13px; color: rgba(255,255,255,.7); }
 
-  /* Vídeo de fundo do topo + camada azul em degradê */
-  .hero-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+  /* Imagem de fundo do topo + camada azul em degradê */
+  .hero-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 0%; z-index: 0; }
   .hero::before {
     content: ""; position: absolute; inset: 0; z-index: 1;
-    background: linear-gradient(160deg, rgba(22,44,78,.88) 0%, rgba(10,16,32,.94) 100%);
+    background: linear-gradient(160deg, rgba(22,44,78,.82) 0%, rgba(10,16,32,.9) 100%);
   }
-  @media (prefers-reduced-motion: reduce) { .hero-fundo { display: none; } }
 
   /* Passos */
   .passos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; counter-reset: passo; }
@@ -332,7 +331,7 @@
 
 <!-- HERO -->
 <section class="hero">
-  <video class="hero-fundo" src="bg-indique-ganhe.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+  <img class="hero-fundo" src="bg-indique-ganhe.webp" alt="" width="1920" height="800" fetchpriority="high" decoding="async">
   <div class="container hero-grid">
     <div>
       <a href="https://grupomeirelles.com.br/" class="hero-logo" aria-label="Grupo Meirelles"><img src="https://grupomeirelles.com.br/img/grupo_meirelles_logo.svg" alt="Grupo Meirelles"></a>
