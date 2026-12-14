@@ -75,8 +75,6 @@
   .btn--destaque:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(124,163,216,.45); }
   .btn--primario { background: var(--acento); color: #fff; }
   .btn--primario:hover { background: var(--acento-600); }
-  .btn--vazado { border-color: rgba(255,255,255,.35); color: #fff; background: transparent; }
-  .btn--vazado:hover { background: rgba(255,255,255,.1); }
 
   /* Topo */
   header {
@@ -91,38 +89,107 @@
   .topo nav .btn { min-height: 42px; padding: 0 18px; font-size: 14px; color: var(--escuro); }
 
   /* Hero */
-  .hero { position: relative; overflow: hidden; color: #fff; padding: 88px 0 96px; background: var(--escuro); }
-  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
-  .selo {
-    display: inline-block; margin-bottom: 22px; padding: 6px 12px; border: 1px solid rgba(124,163,216,.55); border-radius: var(--r-sm);
-    color: var(--destaque); font: 600 12px Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase;
+  .hero {
+    position: relative; overflow: hidden; color: #fff; padding: 0;
+    background-color: #010c1d;
+    /* quadriculado bem sutil */
+    background-image:
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 120px 120px; background-position: center top;
   }
-  .hero h1 { font-size: clamp(34px, 6vw, 56px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
+  /* topo mais largo, aproveitando telas grandes como no layout */
+  .hero .container { max-width: 1960px; padding-inline: max(var(--pad-x), 5.6vw); }
+  .hero-topo { padding-top: clamp(24px, 4vh, 44px); }
+  .hero-logo { display: block; width: fit-content; }
+  .hero-logo img { height: clamp(30px, 2.6vw, 44px); width: auto; display: block; }
+  .hero-grid {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    gap: 32px; align-items: end; min-height: min(calc(100svh - 90px), 980px);
+  }
+  .hero-texto { padding: clamp(40px, 8vh, 110px) 0 clamp(48px, 7vh, 96px); }
+  .hero h1 { font-size: clamp(36px, 4.4vw, 78px); font-weight: 700; line-height: 1.12; letter-spacing: -.02em; margin-bottom: 18px; }
   .hero h1 span { color: var(--destaque); }
-  .hero p { font-size: 18px; color: rgba(255,255,255,.85); max-width: 520px; margin-bottom: 32px; }
-  .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; }
-  .cartao-premio { text-align: center; justify-self: center; width: 100%; max-width: 400px; }
-  .cartao-premio small { display: block; font-size: 16px; color: rgba(255,255,255,.8); }
-  .valor {
-    font-family: var(--poppins); font-weight: 700; font-size: clamp(72px, 10vw, 112px); line-height: 1; letter-spacing: -.04em;
-    color: #fff; margin: 14px 0 10px;
-  }
-  .valor sup { color: var(--destaque); }
-  .valor sup { font-size: .3em; vertical-align: top; position: relative; top: .55em; margin-right: 6px; letter-spacing: 0; }
-  .cartao-premio .linha-pix {
-    display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--destaque);
-    font: 600 15px var(--poppins); color: var(--escuro);
-  }
-  .cartao-premio hr { border: 0; border-top: 1px solid rgba(255,255,255,.18); margin: 28px 0 22px; }
-  .mini-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 40px; }
-  .mini-stats b { display: block; font-family: var(--poppins); font-weight: 600; font-size: 20px; color: var(--destaque-claro); }
-  .mini-stats span { font-size: 13px; color: rgba(255,255,255,.7); }
+  .hero p { font-size: clamp(16px, 1.45vw, 28px); line-height: 1.5; color: rgba(255,255,255,.9); max-width: 32em; margin-bottom: clamp(28px, 3vw, 48px); }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 16px 22px; }
+  .hero-ctas .btn { min-height: clamp(52px, 4vw, 66px); padding: 0 clamp(24px, 2vw, 36px); border-radius: 999px; font-size: clamp(15px, 1vw, 18px); }
 
-  /* Imagem de fundo do topo + camada azul em degradê */
-  .hero-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 0%; z-index: 0; }
-  .hero::before {
-    content: ""; position: absolute; inset: 0; z-index: 1;
-    background: linear-gradient(160deg, rgba(22,44,78,.82) 0%, rgba(10,16,32,.9) 100%);
+  /* Botão "vidro" azul */
+  .btn--glass {
+    position: relative; overflow: hidden; isolation: isolate; color: #04112b;
+    background: linear-gradient(100deg, #63dcef 0%, #3ea6ee 45%, #2f74e6 100%);
+    border: 1px solid rgba(255,255,255,.55);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -8px 16px rgba(10,40,110,.35), 0 10px 30px rgba(47,116,230,.35);
+  }
+  .btn--glass::before {
+    content: ""; position: absolute; inset: 1px 10px 50% 10px; z-index: -1; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0));
+  }
+  .btn--glass:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -8px 16px rgba(10,40,110,.35), 0 14px 34px rgba(47,116,230,.5); }
+  .btn--contorno { border: 1px solid #fff; color: #fff; background: transparent; }
+  .btn--contorno:hover { background: rgba(255,255,255,.1); }
+
+  /* Números abaixo dos botões */
+  .hero-stats { display: flex; align-items: stretch; margin: clamp(44px, 9vh, 130px) 0 0; padding: 0; }
+  .hero-stats > div { padding: 0 clamp(16px, 1.6vw, 30px); border-left: 1px solid rgba(255,255,255,.45); }
+  .hero-stats > div:first-child { padding-left: 0; border-left: 0; }
+  .hero-stats dt { font-size: clamp(13px, 1.05vw, 20px); color: rgba(255,255,255,.85); margin-bottom: 6px; white-space: nowrap; }
+  .hero-stats dd { margin: 0; font: 700 clamp(26px, 2.6vw, 52px)/1.1 var(--poppins); letter-spacing: -.01em; white-space: nowrap; }
+  .hero-stats .grande { font-size: clamp(34px, 3.4vw, 66px); }
+  .hero-stats small { font-size: .3em; color: var(--destaque); vertical-align: .9em; margin-right: 4px; }
+  .hero-stats .azul { color: var(--destaque); }
+
+  /* Homem, bolhas e notificação */
+  .hero-visual { position: relative; container-type: inline-size; width: 100%; max-width: 900px; justify-self: end; padding-left: 14%; }
+  .hero-visual > img { display: block; width: 100%; height: auto; }
+  .bolha {
+    position: absolute; width: 12.4%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.45) 0, rgba(255,255,255,.08) 28%, rgba(40,70,120,.22) 62%, rgba(255,255,255,.16) 100%);
+    border: 1px solid rgba(255,255,255,.4);
+    box-shadow: inset 0 -6px 14px rgba(255,255,255,.14), inset 0 4px 10px rgba(255,255,255,.2), 0 12px 30px rgba(0,0,0,.35);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    animation: flutua 7s ease-in-out infinite;
+  }
+  .bolha svg { width: 52%; height: 52%; fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .bolha--1 { left: 7%; top: 14%; }
+  .bolha--2 { left: 26%; top: 26%; animation-duration: 8.5s; animation-delay: -2s; }
+  .bolha--3 { left: 24%; top: 46%; animation-duration: 6.5s; animation-delay: -4s; }
+  @keyframes flutua {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    25% { transform: translate(4px, -9px) rotate(3deg); }
+    50% { transform: translate(-3px, -4px) rotate(-2deg); }
+    75% { transform: translate(-5px, 6px) rotate(2deg); }
+  }
+
+  .notif {
+    position: absolute; left: min(55%, calc(100% - 230px)); top: 56%; width: max(46%, 230px); z-index: 3;
+    font-size: clamp(11px, 2.1cqw, 16px);
+    animation: notif-sai 1.3s cubic-bezier(.25, .8, .3, 1) .8s both;
+  }
+  .notif-card {
+    position: relative; z-index: 2; display: flex; align-items: center; gap: .9em;
+    padding: 1.1em 1.3em; border-radius: 1.2em; background: #fff; color: #10172a;
+    box-shadow: 0 18px 40px rgba(0,0,0,.4);
+  }
+  .notif-card svg { flex: 0 0 4.4em; height: 4.4em; }
+  .notif-card b { display: block; font: 600 1em/1.3 Inter, sans-serif; margin-bottom: .2em; }
+  .notif-card span { display: block; font-size: .85em; line-height: 1.45; color: #3d4152; }
+  .notif-card #pix-quando { display: inline; font-size: inherit; white-space: nowrap; }
+  /* notificações empilhadas atrás */
+  .notif::before, .notif::after {
+    content: ""; position: absolute; left: 50%; bottom: -.7em; transform: translateX(-50%);
+    width: 94%; height: 3em; border-radius: 0 0 1.2em 1.2em; background: #e6e8ee; z-index: 1;
+  }
+  .notif::after { bottom: -1.4em; width: 86%; background: #c9ced8; z-index: 0; }
+  /* sai do celular, cresce e para ao lado do homem */
+  @keyframes notif-sai {
+    0% { opacity: 0; transform: translate(-84%, 40%) scale(.06); }
+    30% { opacity: 1; transform: translate(-72%, 30%) scale(.3); }
+    80% { transform: translate(1%, -3%) scale(1.03); }
+    100% { opacity: 1; transform: translate(0, 0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bolha, .notif { animation: none; }
   }
 
   /* Passos */
@@ -245,11 +312,6 @@
   .rodape .links { display: flex; flex-direction: column; gap: 6px; }
   .legal { border-top: 1px solid rgba(255,255,255,.1); margin-top: 32px; padding-top: 20px; font-size: 12px; line-height: 1.6; color: rgba(255,255,255,.55); }
 
-  /* Logo no hero */
-  .hero-logo { display: block; width: fit-content; margin-bottom: 28px; }
-  .hero-logo img { height: 38px; display: block; }
-
-
   /* Botão fixo no rodapé (só em telas menores, como na página principal) */
   .barra-fixa {
     display: none; position: fixed; z-index: 55;
@@ -272,8 +334,6 @@
   /* Telas grandes */
   @media (min-width: 1440px) {
     section { padding: 104px 0; }
-    .hero { padding: 112px 0 120px; }
-    .hero-grid { gap: 80px; }
     .form-wrap { gap: 80px; }
   }
 
@@ -282,9 +342,11 @@
     .passos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 960px) {
-    .hero-grid, .form-wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-    .hero-grid > div:first-child { max-width: 640px; }
-    .cartao-premio { max-width: 520px; }
+    .form-wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
+    .hero-texto { padding: 40px 0 0; max-width: 680px; }
+    .hero-stats { margin-top: 48px; }
+    .hero-visual { justify-self: center; max-width: 520px; margin-top: 24px; }
     .form-lado { max-width: 640px; }
     .ganhos-grid { grid-template-columns: minmax(0, 1fr); max-width: 640px; margin: 0 auto; }
     .ganho { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 20px; align-items: start; }
@@ -301,9 +363,15 @@
   /* Celulares */
   @media (max-width: 640px) {
     section { padding: 64px 0; }
-    .hero { padding: 48px 0 64px; }
-    .hero-logo img { height: 32px; }
-    .hero p { font-size: 16px; }
+    .hero { padding: 0; background-size: 80px 80px; }
+    .hero-texto { padding-top: 32px; }
+    .hero-stats { flex-wrap: wrap; row-gap: 24px; margin-top: 40px; }
+    .hero-stats > div:first-child { flex: 0 0 100%; }
+    .hero-stats > div:nth-child(2) { padding-left: 0; border-left: 0; }
+    .hero-stats dd { font-size: clamp(22px, 7vw, 30px); }
+    .hero-stats .grande { font-size: clamp(34px, 11vw, 44px); }
+    .hero-visual { padding-left: 10%; }
+    .notif { left: auto; right: -2%; width: 70%; top: 54%; font-size: clamp(10px, 3.4cqw, 14px); }
     .passos, .publico-grid, .campos, .tipos { grid-template-columns: minmax(0, 1fr); }
     .passo { padding: 24px 20px; }
     .publico { padding: 32px 24px; border-radius: 16px; }
@@ -321,7 +389,6 @@
   @media (max-width: 380px) {
     .ganho { grid-template-columns: minmax(0, 1fr); }
     .ganho .ico { grid-row: auto; margin-bottom: 16px; }
-    .cartao-premio .mini-stats { gap: 16px 24px; }
     .publico { padding: 28px 20px; }
     form { padding: 20px 16px; }
   }
@@ -331,26 +398,45 @@
 
 <!-- HERO -->
 <section class="hero">
-  <img class="hero-fundo" src="bg-indique-ganhe.webp" alt="" width="1920" height="800" fetchpriority="high" decoding="async">
+  <div class="container hero-topo">
+    <a href="https://grupomeirelles.com.br/" class="hero-logo" aria-label="Grupo Meirelles"><img src="../img/grupo_meirelles_logo.svg" alt="Grupo Meirelles" width="427" height="120"></a>
+  </div>
   <div class="container hero-grid">
-    <div>
-      <a href="https://grupomeirelles.com.br/" class="hero-logo" aria-label="Grupo Meirelles"><img src="https://grupomeirelles.com.br/img/grupo_meirelles_logo.svg" alt="Grupo Meirelles"></a>
-      <div class="selo">Programa Indique e Ganhe</div>
+    <div class="hero-texto">
       <h1>Indicou, contratou,<br><span>ganhou.</span></h1>
       <p>Indique servidores públicos e colaboradores CLT para o consignado do Grupo Meirelles e receba uma bonificação via PIX por cada contrato pago.</p>
       <div class="hero-ctas">
-        <a href="#indicar" class="btn btn--destaque">Quero indicar agora</a>
-        <a href="#como-funciona" class="btn btn--vazado">Como funciona?</a>
+        <a href="#indicar" class="btn btn--glass">Quero indicar agora</a>
+        <a href="#como-funciona" class="btn btn--contorno">Como funciona?</a>
       </div>
+      <dl class="hero-stats">
+        <div><dt>Por cada contrato pago</dt><dd class="grande"><small>R$</small>150,00</dd></div>
+        <div><dt>Sem limite de</dt><dd class="azul">indicação</dd></div>
+        <div><dt>Para o indicado</dt><dd>custo R$ 0</dd></div>
+      </dl>
     </div>
-    <div class="cartao-premio">
-      <small>Por cada contrato pago, você recebe</small>
-      <div class="valor"><sup>R$</sup>150</div>
-      <div class="linha-pix">no PIX</div>
-      <hr>
-      <div class="mini-stats">
-        <div><b>Sem limite</b><span>de indicações</span></div>
-        <div><b>R$ 0</b><span>de custo pro indicado</span></div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <img src="homem-celular.webp" alt="" width="790" height="1078" fetchpriority="high">
+      <span class="bolha bolha--1"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20v-4M10 20v-6M14 20v-8M18 20v-11M5 13l5-4 3 2 6-6M15 5h4v4"/></svg></span>
+      <span class="bolha bolha--2"><svg viewBox="0 0 24 24"><rect x="9" y="3.6" width="6" height="6" rx="1.6" transform="rotate(45 12 6.6)"/><rect x="3.6" y="9" width="6" height="6" rx="1.6" transform="rotate(45 6.6 12)"/><rect x="14.4" y="9" width="6" height="6" rx="1.6" transform="rotate(45 17.4 12)"/><rect x="9" y="14.4" width="6" height="6" rx="1.6" transform="rotate(45 12 17.4)"/></svg></span>
+      <span class="bolha bolha--3"><svg viewBox="0 0 24 24"><path d="M12 2.5v19M16.5 6.5c-.8-1.5-2.5-2.3-4.5-2.3-2.7 0-4.6 1.5-4.6 3.5 0 4.8 9.4 2.7 9.4 7.6 0 2-1.9 3.6-4.8 3.6-2.2 0-4-.9-4.8-2.6"/></svg></span>
+      <div class="notif">
+        <div class="notif-card">
+          <svg viewBox="0 0 64 64">
+            <defs><linearGradient id="porco" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb2ff"/><stop offset=".55" stop-color="#4f6bff"/><stop offset="1" stop-color="#8a4dff"/></linearGradient></defs>
+            <ellipse cx="32" cy="36" rx="21" ry="16" fill="url(#porco)"/>
+            <path d="M20 24l-3-9 10 6z" fill="#6d8dff"/>
+            <rect x="50" y="31" width="9" height="10" rx="4" fill="#6f7dff"/>
+            <circle cx="55" cy="36" r="1.3" fill="#2c2f8f"/>
+            <rect x="19" y="47" width="6" height="9" rx="2.5" fill="#5466ee"/><rect x="38" y="47" width="6" height="9" rx="2.5" fill="#6a4cf0"/>
+            <circle cx="43" cy="31" r="2" fill="#1d1f6b"/>
+            <rect x="26" y="21" width="12" height="2.6" rx="1.3" fill="#2f3aa8"/>
+            <ellipse cx="25" cy="29" rx="7" ry="4" fill="#fff" opacity=".35"/>
+            <path d="M11 34c-4 0-5 3-3 5" stroke="#6d8dff" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <div><b>Você acabou de receber um PIX!</b><span>PIX recebido em <span id="pix-quando">03/12/2026 às 13:26</span><br>no valor de R$ 150,00.</span></div>
+        </div>
       </div>
     </div>
   </div>
@@ -541,7 +627,7 @@
   </div>
 </section>
 
-<div class="barra-fixa" id="barra-fixa">
+<div class="barra-fixa oculta" id="barra-fixa">
   <a href="#indicar" class="btn btn--destaque">Indicar agora</a>
 </div>
 
@@ -573,6 +659,14 @@
 </a>
 
 <script>
+  /* Notificação do topo: sempre o dia seguinte ao de hoje, com a hora de agora */
+  (() => {
+    const el = document.getElementById("pix-quando");
+    const d = new Date(), z = n => String(n).padStart(2, "0");
+    d.setDate(d.getDate() + 1); // vira o mês e o ano sozinho (ex.: 31/12 → 01/01)
+    el.textContent = `${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()} às ${z(d.getHours())}:${z(d.getMinutes())}`;
+  })();
+
   /* ====== CONFIGURAÇÃO ======
      WHATSAPP_DESTINO: número que recebe as indicações (formato 55 + DDD + número).
      WEBHOOK_URL: opcional. Se preenchido (ex.: CRM, Google Apps Script, Zapier/Make),
@@ -692,10 +786,14 @@ WhatsApp: ${dados.indicado_whatsapp}`;
     document.getElementById("sucesso").style.display = "block";
   });
 
-  // Esconde o botão fixo enquanto o formulário está na tela
+  // Esconde o botão fixo enquanto o topo (com os botões e números) ou o formulário estão na tela
   const barra = document.getElementById("barra-fixa");
-  new IntersectionObserver(([e]) => barra.classList.toggle("oculta", e.isIntersecting), { threshold: 0.2 })
-    .observe(document.getElementById("indicar"));
+  const visiveis = new Set();
+  const observador = new IntersectionObserver(entradas => {
+    entradas.forEach(e => e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target));
+    barra.classList.toggle("oculta", visiveis.size > 0);
+  }, { threshold: 0.2 });
+  [".hero-texto", "#indicar"].forEach(sel => observador.observe(document.querySelector(sel)));
 
   document.getElementById("nova-indicacao").addEventListener("click", () => {
     ["indicado_nome", "indicado_tel"].forEach(n => form[n].value = "");
